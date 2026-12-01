@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Terminal</title>
+
+  <!-- PushAlert Unified Code -->
+  <script type="text/javascript">
+      (function(d, t) {
+          var g = d.createElement(t),
+          s = d.getElementsByTagName(t)[0];
+          g.src = "https://cdn.pushalert.co/unified_34e4765632e41c7846b805d64c577b09.js";
+          s.parentNode.insertBefore(g, s);
+      }(document, "script"));
+  </script>
+  <!-- End PushAlert Unified Code -->
+
+  <style>
+    body {
+      background-color: #000000;
+      color: #00ff00;
+      font-family: 'Courier New', Courier, monospace;
+      margin: 0;
+      padding: 20px;
+      font-size: 16px;
+    }
+    #output {
+      white-space: pre-wrap;
+      margin-bottom: 10px;
+    }
+    .input-line {
+      display: flex;
+      align-items: center;
+    }
+    .prompt {
+      margin-right: 8px;
+    }
+    input[type="text"] {
+      background: transparent;
+      border: none;
+      color: #00ff00;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 16px;
+      outline: none;
+      width: 100%;
+    }
+    .term-btn {
+      background: #00ff00;
+      color: #000000;
+      border: none;
+      padding: 4px 12px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+      display: inline-block;
+      text-decoration: none;
+    }
+    #xpanel-ui {
+      display: none;
+      margin-top: 20px;
+      border: 1px solid #00ff00;
+      padding: 15px;
+      max-width: 450px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="output">System initialized...</div>
+
+  <div class="input-line" id="command-bar">
+    <span class="prompt">&gt;</span>
+    <input type="text" id="cmd-input" autofocus autocomplete="off">
+  </div>
+
+  <!-- Hidden xpanel -->
+  <div id="xpanel-ui">
+    <div>[ XPANEL - BROADCAST SYSTEM ]</div><br>
+    <div>Click below to open your PushAlert dashboard on your PC and send notifications to all subscribers:</div><br>
+    <a class="term-btn" href="https://pushalert.co" target="_blank">OPEN NOTIFICATION SENDER</a>
+  </div>
+
+  <script>
+    const output = document.getElementById('output');
+    const cmdInput = document.getElementById('cmd-input');
+    const commandBar = document.getElementById('command-bar');
+    const xpanelUi = document.getElementById('xpanel-ui');
+
+    document.body.addEventListener('click', (e) => {
+      if (xpanelUi.style.display !== 'block' && commandBar.style.display !== 'none' && e.target.tagName !== 'BUTTON') {
+        cmdInput.focus();
+      }
+    });
+
+    function printLine(text) {
+      output.textContent += '\n' + text;
+    }
+
+    cmdInput.addEventListener('keydown', async (e) => {
+      if (e.key === 'Enter') {
+        const rawInput = cmdInput.value.trim();
+        cmdInput.value = '';
+        if (!rawInput) return;
+
+        printLine('> ' + rawInput);
+        const parts = rawInput.split(/\s+/);
+        const command = parts[0].toLowerCase();
+
+        if (command === 'xpanel' && parts.length === 1) {
+          output.textContent = '';
+          commandBar.style.display = 'none';
+          xpanelUi.style.display = 'block';
+        } 
+        else if (command === 'extension' && parts.length === 2) {
+          const extName = parts[1].toLowerCase();
+          try {
+            const res = await fetch('./extensions.json?t=' + Date.now());
+            if (!res.ok) throw new Error('File not found');
+            const extensions = await res.json();
+
+            if (extensions[extName]) {
+              window.location.href = extensions[extName];
+            } else {
+              printLine(`Error: Extension '${extName}' is not found in the list.`);
+            }
+          } catch (err) {
+            printLine('Error: Could not load extensions.json.');
+          }
+        } 
+        else {
+          printLine(`Error: Command '${rawInput}' does not exist.`);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
